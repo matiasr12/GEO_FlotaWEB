@@ -1,5 +1,8 @@
 "use client";
 
+// Formulario de inicio de sesión: correo, contraseña y el captcha de
+// Cloudflare (Turnstile) que confirma que no es un robot.
+
 import { useRef, useState, type FormEvent } from "react";
 import Script from "next/script";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -59,6 +62,8 @@ export function LoginForm({ turnstileSiteKey }: { turnstileSiteKey: string }) {
     });
   }
 
+  // Al apretar "Ingresar": manda los datos al servidor y, si están bien,
+  // entra al panel; si no, muestra el error.
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!turnstileToken) {

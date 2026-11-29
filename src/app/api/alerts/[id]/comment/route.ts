@@ -1,3 +1,5 @@
+// POST /api/alerts/:id/comment: deja un comentario en una alerta sin
+// cambiarle el estado.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { obtenerSesion } from "@/lib/auth/session";

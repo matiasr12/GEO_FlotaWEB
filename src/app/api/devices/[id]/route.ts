@@ -1,3 +1,4 @@
+// PUT /api/devices/:id: edita los datos de un equipo.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { obtenerSesion } from "@/lib/auth/session";

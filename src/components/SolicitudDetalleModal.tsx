@@ -47,6 +47,7 @@ export function SolicitudDetalleModal({
   const [avisando, setAvisando] = useState(false);
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
 
+  // Al abrir, pide al servidor la solicitud y su bitácora.
   useEffect(() => {
     let cancelado = false;
     fetch(`/api/privacidad/solicitudes/${solicitudId}`)
@@ -74,6 +75,7 @@ export function SolicitudDetalleModal({
   const cambiaEstado = solicitud !== null && estado !== solicitud.estado;
   const puedeGuardar = cambiaEstado || comentario.trim().length > 0;
 
+  // Guarda el estado nuevo y/o el comentario.
   async function guardar() {
     if (!solicitud || !puedeGuardar) return;
     setGuardando(true);
@@ -108,6 +110,7 @@ export function SolicitudDetalleModal({
     }
   }
 
+  // Le manda un correo a la persona con el estado actual de su solicitud.
   async function avisarTitular() {
     if (!solicitud) return;
     setAvisando(true);

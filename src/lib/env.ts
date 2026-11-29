@@ -1,3 +1,5 @@
+// Configuración del panel (claves, direcciones, contraseñas de la base).
+// Se leen de variables de entorno y se revisa que estén bien antes de usarlas.
 import { z } from "zod";
 
 const envSchema = z.object({

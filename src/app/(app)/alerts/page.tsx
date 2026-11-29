@@ -1,3 +1,5 @@
+// Pantalla de Alertas: trae las alertas y se las pasa a la lista, que es
+// la que se encarga de mostrarlas y de los botones.
 import { obtenerSesion } from "@/lib/auth/session";
 import { listarAlertas } from "@/lib/alerts";
 import { tienePermiso } from "@/lib/auth/rbac";

@@ -1,5 +1,7 @@
 "use client";
 
+// Ventana para agregar un equipo nuevo o editar uno existente.
+
 import { useState, type FormEvent } from "react";
 import type { Device } from "@/types/device";
 
@@ -31,6 +33,7 @@ export function DeviceFormModal({
         turno: turno || undefined,
       };
 
+      // Si ya existe el equipo, se edita (PUT); si no, se crea (POST).
       const res = await fetch(device ? `/api/devices/${device.id}` : "/api/devices", {
         method: device ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },

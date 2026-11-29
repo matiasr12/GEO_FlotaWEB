@@ -1,3 +1,5 @@
+// GET /api/alerts/:id/acciones: el historial de una alerta (quién la revisó
+// y qué comentarios tiene).
 import { NextResponse } from "next/server";
 import { obtenerSesion } from "@/lib/auth/session";
 import { tienePermiso } from "@/lib/auth/rbac";

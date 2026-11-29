@@ -36,6 +36,7 @@ export interface ColumnaPdf<T> {
   color?: (fila: T) => string;
 }
 
+// Arma el PDF completo y lo devuelve como archivo en memoria.
 export async function generarPdfTabla<T>(p: {
   titulo: string;
   subtitulo: string;

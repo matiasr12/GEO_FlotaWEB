@@ -1,8 +1,12 @@
+// Solicitudes de privacidad: cuando un trabajador pide ver, corregir o
+// borrar sus datos personales (Ley 21.719). Aquí se guardan, se cambian de
+// estado y se lleva su bitácora de notas.
 import "server-only";
 import { randomUUID } from "crypto";
 import { dbDisponible, getPool, sql } from "@/lib/db";
 import type { SessionUser } from "@/types/user";
 
+// Qué pide la persona: ver sus datos, corregirlos, borrarlos u oponerse a su uso.
 export type TipoSolicitud = "acceso" | "rectificacion" | "cancelacion" | "oposicion";
 export type EstadoSolicitud = "pendiente" | "en_proceso" | "resuelta" | "rechazada";
 
@@ -40,6 +44,7 @@ export function esIdSolicitudValido(id: string): boolean {
   return GUID.test(id);
 }
 
+// Registra una solicitud nueva. Siempre parte como "pendiente".
 export async function crearSolicitud(input: {
   solicitanteNombre: string;
   solicitanteEmail: string;
@@ -145,6 +150,7 @@ export async function listarNotas(solicitudId: string): Promise<NotaSolicitud[]>
   }));
 }
 
+// Suma una línea a la bitácora: un comentario, un cambio de estado o un aviso enviado.
 export async function agregarNota(
   solicitudId: string,
   user: SessionUser,

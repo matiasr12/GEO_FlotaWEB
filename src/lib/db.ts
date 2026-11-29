@@ -1,3 +1,5 @@
+// Conexión a la base de datos (Azure SQL). Se abre una sola vez y se
+// reutiliza; si se corta, se vuelve a abrir sola.
 import "server-only";
 import sql from "mssql";
 import { getEnv } from "@/lib/env";
@@ -5,6 +7,7 @@ import { getEnv } from "@/lib/env";
 let pool: sql.ConnectionPool | null = null;
 let pending: Promise<sql.ConnectionPool> | null = null;
 
+// ¿Están los datos para conectarse? Si no, el panel usa datos de prueba.
 export function dbDisponible() {
   const env = getEnv();
   return Boolean(

@@ -1,3 +1,5 @@
+// Notas que el supervisor o el admin le ponen a un equipo (por ejemplo,
+// "pantalla con fallas").
 import "server-only";
 import { dbDisponible, getPool, sql } from "@/lib/db";
 

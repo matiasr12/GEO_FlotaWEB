@@ -1,3 +1,5 @@
+// Pantalla de Configuración: datos de tu cuenta y accesos a Auditoría y
+// Privacidad (cada uno aparece solo si tu rol tiene permiso).
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { obtenerSesion } from "@/lib/auth/session";

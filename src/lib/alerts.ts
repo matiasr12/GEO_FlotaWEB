@@ -9,6 +9,7 @@ import type { SessionUser } from "@/types/user";
 // cuando un supervisor reconoce una alerta o deja un comentario — nunca
 // crea ni cierra una fila de Alertas.
 
+// Los usuarios reales tienen un Id con formato GUID; los de prueba no.
 function esGuidValido(id: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 }
@@ -19,6 +20,8 @@ function calcularDuracionMinutos(fechaInicio: string, fechaCierre: string | null
   return Math.max(0, Math.round((fin - inicio) / 60_000));
 }
 
+// Primero las abiertas, luego las revisadas y al final las cerradas; dentro
+// de cada grupo, la más reciente arriba.
 function ordenAlertas(a: Alert, b: Alert): number {
   const peso: Record<EstadoAlerta, number> = { abierta: 0, revisada: 1, cerrada: 2 };
   if (peso[a.estado] !== peso[b.estado]) return peso[a.estado] - peso[b.estado];
@@ -94,6 +97,8 @@ export async function describirAlerta(alertaId: number): Promise<string> {
 
 // --- Caso real: dbo.Alertas / dbo.AccionesAlerta en Azure SQL.
 
+// Trae todas las alertas junto con el equipo, la persona, el área y la
+// ubicación de cada una.
 export async function listarAlertas(): Promise<Alert[]> {
   if (!dbDisponible()) {
     return listarAlertasMemoria();
@@ -169,6 +174,8 @@ export async function reconocerAlerta(
     );
   }
 
+  // Transacción: cambiar el estado y anotar la acción van juntos. Si una
+  // de las dos falla, se deshacen ambas.
   const pool = await getPool();
   const transaction = new sql.Transaction(pool);
   await transaction.begin();
@@ -254,6 +261,7 @@ export async function comentarAlerta(
   return true;
 }
 
+// El historial de una alerta: quién la revisó y qué comentarios le dejaron.
 export async function listarAcciones(alertaId: number): Promise<AccionAlerta[]> {
   if (!dbDisponible()) {
     return accionesMemoria

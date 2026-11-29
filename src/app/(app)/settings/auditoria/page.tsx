@@ -1,3 +1,5 @@
+// Pantalla de Auditoría: el registro de todo lo que se hizo en el panel.
+// Si no tienes permiso, te devuelve al dashboard.
 import { redirect } from "next/navigation";
 import { obtenerSesion } from "@/lib/auth/session";
 import { tienePermiso } from "@/lib/auth/rbac";

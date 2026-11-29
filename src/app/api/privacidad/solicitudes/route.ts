@@ -1,3 +1,5 @@
+// /api/privacidad/solicitudes: GET lista las solicitudes de datos personales;
+// POST registra una nueva y le avisa por correo a la persona. Solo admins.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { obtenerSesion } from "@/lib/auth/session";

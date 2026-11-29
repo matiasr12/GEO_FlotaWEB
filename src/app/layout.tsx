@@ -1,3 +1,4 @@
+// Marco de TODAS las páginas: idioma, fuentes, colores y el modo claro/oscuro.
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";

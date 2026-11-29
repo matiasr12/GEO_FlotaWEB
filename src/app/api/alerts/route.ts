@@ -1,3 +1,4 @@
+// GET /api/alerts: devuelve la lista de alertas a quien tenga permiso de verlas.
 import { NextResponse } from "next/server";
 import { obtenerSesion } from "@/lib/auth/session";
 import { tienePermiso } from "@/lib/auth/rbac";

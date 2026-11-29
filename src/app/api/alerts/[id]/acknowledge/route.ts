@@ -1,3 +1,6 @@
+// POST /api/alerts/:id/acknowledge: marca una alerta como "revisada".
+// Pasos: revisa el permiso, valida el comentario, cambia el estado y lo
+// anota en la auditoría.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { obtenerSesion } from "@/lib/auth/session";

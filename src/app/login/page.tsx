@@ -1,3 +1,4 @@
+// Pantalla de inicio de sesión (/login). El formulario está en LoginForm.tsx.
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getEnv } from "@/lib/env";

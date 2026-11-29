@@ -1,5 +1,9 @@
 "use client";
 
+// Pantalla de Privacidad: formulario para registrar una solicitud (con
+// buscador de trabajadores que autocompleta el correo) y la tabla de
+// solicitudes. Al tocar una fila se abre su detalle.
+
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { DataSubjectRequest, TipoSolicitud } from "@/lib/data-subject-requests";
 import { ESTADO_CONFIG, SolicitudDetalleModal, TIPO_LABEL } from "./SolicitudDetalleModal";
@@ -59,6 +63,7 @@ export function DataRequestForm({
     setAbierto(false);
   }
 
+  // Flechas para moverse por las sugerencias, Enter para elegir, Esc para cerrar.
   function onKeyDownNombre(e: KeyboardEvent<HTMLInputElement>) {
     if (!abierto || sugerencias.length === 0) return;
     if (e.key === "ArrowDown") {
@@ -75,6 +80,7 @@ export function DataRequestForm({
     }
   }
 
+  // Guarda la solicitud y avisa si el correo al trabajador salió o no.
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setEnviando(true);

@@ -1,3 +1,5 @@
+// /api/devices: GET lista los equipos; POST crea uno nuevo (solo quien
+// puede editar el inventario).
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { obtenerSesion } from "@/lib/auth/session";

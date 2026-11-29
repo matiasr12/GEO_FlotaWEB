@@ -1,3 +1,4 @@
+// Pantalla de Reportes: cuántos equipos hay en cada estado.
 import { connection } from "next/server";
 import { listarEquipos } from "@/lib/devices";
 

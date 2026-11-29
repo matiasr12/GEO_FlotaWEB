@@ -1,3 +1,5 @@
+// Tarjeta del semáforo: verde si todo está en orden, roja si hay al menos
+// un equipo en alerta.
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 
 export function SemaforoCard({ hayAlertas }: { hayAlertas: boolean }) {

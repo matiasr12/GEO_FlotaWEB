@@ -1,3 +1,4 @@
+// Pantalla principal (dashboard): resumen de equipos, mapa y gráficos.
 import { obtenerSesion } from "@/lib/auth/session";
 import { listarEquipos } from "@/lib/daemon-api";
 import { tienePermiso } from "@/lib/auth/rbac";
@@ -8,12 +9,14 @@ import { DashboardClient } from "@/components/DashboardClient";
 
 export default async function DashboardPage() {
   const user = await obtenerSesion();
+  // Pide las 4 cosas al mismo tiempo (no una detrás de otra) para que cargue más rápido.
   const [devicesRaw, comentarios, areas, contactos] = await Promise.all([
     listarEquipos(),
     obtenerComentarios(),
     listarAreas(),
     obtenerContactos(),
   ]);
+  // A cada equipo le suma su nota y el correo/teléfono de su trabajador.
   const devices = devicesRaw.map((d) => ({
     ...d,
     comentario: comentarios[d.id] ?? null,
@@ -22,6 +25,7 @@ export default async function DashboardPage() {
 
   const activos = devices.filter((d) => d.estado !== "sin_senal").length;
   const alertas = devices.filter((d) => d.estado === "alerta").length;
+  // Los equipos en alerta van primero en la lista.
   const ordenados = [...devices].sort((a, b) =>
     a.estado === "alerta" ? -1 : b.estado === "alerta" ? 1 : 0
   );

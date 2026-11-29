@@ -1,3 +1,5 @@
+// Cuadro con los totales del dashboard: equipos, activos y alertas.
+// "Alerts" lleva a la pantalla de Alertas.
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 

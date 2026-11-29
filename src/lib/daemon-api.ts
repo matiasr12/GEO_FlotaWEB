@@ -23,6 +23,9 @@ const SIN_SENAL_MINUTOS = 30;
 // ningún router registrado. Si el equipo no tiene ubicación disponible,
 // el backend manda null y acá se deja sin ubicación en vez de inventar
 // coordenadas.
+//
+// En corto: traduce un equipo tal como lo manda el backend al formato que
+// usa el panel, y decide su estado (normal, alerta, sin señal o fuera de turno).
 function mapEquipoToDevice(e: EquipoApiDTO): Device {
   const nombre = [e.personalNombre, e.personalApellido].filter(Boolean).join(" ").trim();
   const ultimaLectura = e.receivedAt ? new Date(e.receivedAt).getTime() : NaN;
@@ -75,6 +78,7 @@ function mapEquipoToDevice(e: EquipoApiDTO): Device {
   };
 }
 
+// Hace la llamada al backend con el token puesto. Si responde con error, avisa.
 async function fetchDaemonAPI<T>(path: string, init?: RequestInit): Promise<T> {
   const env = getEnv();
   const res = await fetch(`${env.DAEMON_API_BASE_URL}${path}`, {

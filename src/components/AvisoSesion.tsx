@@ -1,5 +1,7 @@
 "use client";
 
+// Ventana que avisa "tu sesión está por cerrarse" y deja seguir conectado.
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Clock } from "lucide-react";
@@ -35,6 +37,7 @@ export function AvisoSesion() {
     // El navegador borra la cookie justo al vencer: se recuerda el último
     // valor visto para detectar el cierre aunque la cookie ya no esté.
     let ultimoVence: number | null = null;
+    // Cada segundo revisa cuánto falta; al llegar a cero cierra la sesión.
     const id = setInterval(() => {
       const vence = leerVencimiento() ?? ultimoVence;
       if (vence === null) {

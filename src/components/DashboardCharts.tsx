@@ -1,5 +1,9 @@
 "use client";
 
+// Los 4 gráficos del dashboard: equipos por sector, activos vs. desactivados,
+// tiempo sin reportar y alertas por sector. Se recalculan cada vez que
+// cambia el filtro de la tabla.
+
 import { useMemo } from "react";
 import {
   BarChart,
@@ -51,6 +55,7 @@ interface FilaSector {
   cantidad: number;
 }
 
+// Cuenta cuántos equipos hay en cada sector, de mayor a menor.
 function agruparPorSector(devices: Device[]): FilaSector[] {
   const mapa = new Map<string, number>();
   for (const d of devices) {

@@ -1,5 +1,9 @@
 import type { Role } from "@/types/user";
 
+// Aquí se decide qué puede hacer cada rol. Si quieres darle o quitarle algo
+// a un rol, basta con cambiar su lista en PERMISOS_POR_ROL.
+
+// Cada permiso es "sección:acción" (por ejemplo, ver o editar el inventario).
 export type Permission =
   | "dashboard:ver"
   | "mapa:ver"
@@ -41,6 +45,7 @@ const PERMISOS_POR_ROL: Record<Role, Permission[]> = {
   ],
 };
 
+// Responde sí o no: ¿este rol puede hacer esto?
 export function tienePermiso(role: Role, permiso: Permission): boolean {
   return PERMISOS_POR_ROL[role]?.includes(permiso) ?? false;
 }

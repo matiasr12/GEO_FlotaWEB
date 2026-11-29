@@ -1,3 +1,4 @@
+// Pantalla de Equipos: la tabla con todo el inventario.
 import { obtenerSesion } from "@/lib/auth/session";
 import { listarEquipos } from "@/lib/devices";
 import { tienePermiso } from "@/lib/auth/rbac";
@@ -14,6 +15,7 @@ export default async function DevicesPage() {
     listarAreas(),
     obtenerContactos(),
   ]);
+  // A cada equipo le suma su nota y el correo/teléfono de su trabajador.
   const devices = devicesRaw.map((d) => ({
     ...d,
     comentario: comentarios[d.id] ?? null,

@@ -1,3 +1,4 @@
+// Pantalla del mapa: muestra dónde está cada equipo.
 import { connection } from "next/server";
 import { listarEquipos } from "@/lib/daemon-api";
 import { MapViewClient } from "@/components/MapViewClient";

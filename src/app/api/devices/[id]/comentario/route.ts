@@ -1,3 +1,5 @@
+// PUT /api/devices/:id/comentario: guarda o borra la nota de un equipo
+// (si se manda vacía, se borra).
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { obtenerSesion } from "@/lib/auth/session";

@@ -1,5 +1,9 @@
 "use client";
 
+// Tabla de equipos (se usa en el dashboard y en Equipos): filtros, páginas,
+// descarga en Excel/PDF y la nota de cada equipo. Al tocar un equipo se
+// ubica en el mapa.
+
 import { useEffect, useId, useMemo, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -195,6 +199,7 @@ function parteNombreArchivo(texto: string) {
   return normalizar(texto).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+// Arma el Excel con los equipos filtrados y lo descarga.
 async function descargarExcel(devices: Device[], filtros: string[]) {
   // Import perezoso: exceljs es pesado, no tiene por qué ir en el bundle
   // inicial de la tabla — solo se carga cuando alguien realmente exporta.
@@ -243,6 +248,7 @@ async function descargarExcel(devices: Device[], filtros: string[]) {
   URL.revokeObjectURL(url);
 }
 
+// Celda de la nota de un equipo: se escribe ahí mismo y se guarda al salir del campo.
 function ComentarioCell({ device, editable }: { device: Device; editable: boolean }) {
   const [valor, setValor] = useState(device.comentario ?? "");
   const [guardado, setGuardado] = useState(device.comentario ?? "");
@@ -322,6 +328,8 @@ export function DeviceTable({
     startTransition(() => router.refresh());
   }
 
+  // Al cambiar un filtro se vuelve a la página 1 (si no, podrías quedar en
+  // una página que ya no existe).
   function conReinicioDePagina<T>(setter: (v: T) => void) {
     return (v: T) => {
       setter(v);
@@ -358,6 +366,7 @@ export function DeviceTable({
     setPagina(1);
   }
 
+  // Los equipos que cumplen todos los filtros a la vez.
   const filtrados = useMemo(() => {
     const h = normalizar(filtroHostname.trim());
     const c = normalizar(filtroCustodio.trim());
@@ -376,6 +385,7 @@ export function DeviceTable({
 
   const totalPaginas = Math.max(1, Math.ceil(filtrados.length / pageSize));
 
+  // Solo los de la página actual.
   const visibles = useMemo(() => {
     const inicio = (pagina - 1) * pageSize;
     return filtrados.slice(inicio, inicio + pageSize);

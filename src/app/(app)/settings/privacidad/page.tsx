@@ -1,3 +1,5 @@
+// Pantalla de Privacidad: solicitudes de trabajadores sobre sus datos
+// personales. Solo para admins.
 import { redirect } from "next/navigation";
 import { obtenerSesion } from "@/lib/auth/session";
 import { tienePermiso } from "@/lib/auth/rbac";

@@ -1,3 +1,6 @@
+// POST /api/auth/login: inicio de sesión.
+// Pasos: valida los datos, revisa el captcha, compara la contraseña, abre la
+// sesión y lo anota en la auditoría.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { autenticar } from "@/lib/auth/users";

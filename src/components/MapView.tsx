@@ -1,5 +1,9 @@
 "use client";
 
+// El mapa (Leaflet): dibuja un punto de color por cada equipo que tiene
+// ubicación. Verde = normal, amarillo = alerta, rojo = sin señal,
+// gris = fuera de turno.
+
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { MapContainer, TileLayer, LayersControl, CircleMarker, Circle, Popup, Tooltip, useMap } from "react-leaflet";
 import type { CircleMarker as LeafletCircleMarker } from "leaflet";
@@ -75,6 +79,7 @@ function formatearFecha(iso: string) {
   });
 }
 
+// El mapa arranca centrado en el promedio de las posiciones de los equipos.
 function calcularCentro(devices: Device[]): [number, number] {
   const conUbicacion = devices.filter((d) => d.ubicacion);
   if (conUbicacion.length === 0) return CENTRO_ATACAMA;

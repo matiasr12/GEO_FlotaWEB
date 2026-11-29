@@ -10,6 +10,7 @@ import type { SessionUser } from "@/types/user";
 
 const memoria: AuditLogEntry[] = [];
 
+// Anota una acción en la auditoría (quién, qué, cuándo y desde qué IP).
 export async function registrarAuditoria(params: {
   user: SessionUser;
   action: AuditAction;
@@ -51,6 +52,7 @@ export async function registrarAuditoria(params: {
   return entry;
 }
 
+// Las últimas 500 acciones, de la más nueva a la más vieja.
 export async function listarAuditoria(): Promise<AuditLogEntry[]> {
   if (!dbDisponible()) {
     return [...memoria].reverse();

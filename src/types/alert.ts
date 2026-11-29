@@ -1,3 +1,7 @@
+// Cómo se ve una alerta dentro del panel. Una alerta salta cuando un equipo
+// sale de su área asignada.
+
+// abierta = recién saltó; revisada = alguien ya la vio; cerrada = el equipo volvió.
 export type EstadoAlerta = "abierta" | "revisada" | "cerrada";
 
 // Fila de dbo.Alertas, que el BACKEND abre/cierra solo (geocerca real).

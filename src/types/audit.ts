@@ -1,3 +1,7 @@
+// Lo que queda anotado en la auditoría: quién hizo qué y cuándo.
+
+// Todas las acciones que se pueden registrar. Si agregas una nueva acción
+// al panel, también hay que sumarla aquí.
 export type AuditAction =
   | "login"
   | "logout"
@@ -19,6 +23,7 @@ export type AuditAction =
   | "exportar_pdf_equipos"
   | "exportar_pdf_auditoria";
 
+// Una fila de la auditoría. "detalle" explica sobre qué se hizo la acción.
 export interface AuditLogEntry {
   id: string;
   userId: string;

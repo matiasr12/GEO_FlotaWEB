@@ -1,3 +1,5 @@
+// Marco de las páginas internas (con menú lateral y barra superior).
+// Si no hay sesión, manda al login antes de mostrar nada.
 import { redirect } from "next/navigation";
 import { obtenerSesion } from "@/lib/auth/session";
 import { listarEquipos } from "@/lib/daemon-api";

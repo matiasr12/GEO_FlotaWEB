@@ -1,5 +1,7 @@
 "use client";
 
+// Menú lateral. Solo muestra las secciones a las que tu rol tiene acceso.
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -15,6 +17,7 @@ import {
 import type { Role } from "@/types/user";
 import { tienePermiso } from "@/lib/auth/rbac";
 
+// Las opciones del menú y el permiso que pide cada una.
 const ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid, permiso: "dashboard:ver" as const },
   { href: "/map", label: "Map", icon: Map, permiso: "mapa:ver" as const },

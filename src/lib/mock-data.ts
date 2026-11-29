@@ -25,6 +25,8 @@ const NOMBRES = [
   "Francisca Vargas",
 ];
 
+// Números "al azar" que siempre salen iguales, para que los equipos de
+// prueba no cambien de lugar cada vez que se recarga.
 function seededRandom(seed: number) {
   let s = seed;
   return () => {
@@ -35,6 +37,7 @@ function seededRandom(seed: number) {
 
 let cache: Device[] | null = null;
 
+// Arma 450 equipos de prueba repartidos alrededor de la faena.
 export function getMockDevices(): Device[] {
   if (cache) return cache;
 

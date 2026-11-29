@@ -1,5 +1,10 @@
+// Cómo se ve un equipo (notebook) dentro del panel y cómo llega desde el backend.
+
+// normal = en su área; alerta = fuera de su área; sin_senal = no reporta hace
+// rato; fuera_de_turno = el trabajador no está en su horario.
 export type DeviceStatus = "normal" | "alerta" | "sin_senal" | "fuera_de_turno";
 
+// Dónde estaba el equipo en la última lectura.
 export interface DevicePosition {
   lat: number;
   lng: number;
@@ -7,6 +12,7 @@ export interface DevicePosition {
   precisionMetros?: number | null;
 }
 
+// El equipo ya preparado para mostrarlo en pantalla.
 export interface Device {
   id: string;
   hostname: string;
@@ -58,6 +64,7 @@ export interface EquipoApiDTO {
   enTurno: boolean | null;
 }
 
+// Lo que se llena en el formulario al crear o editar un equipo.
 export interface DeviceInput {
   hostname: string;
   custodioNombre: string;

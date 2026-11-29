@@ -1,5 +1,9 @@
 "use client";
 
+// La parte interactiva del dashboard: une la tabla con el mapa. Al filtrar
+// la tabla, el mapa y los gráficos muestran lo mismo; al tocar un equipo,
+// el mapa se centra en él.
+
 import { useRef, useState } from "react";
 import type { Device } from "@/types/device";
 import type { EquipoEnfocado } from "./MapView";

@@ -59,6 +59,7 @@ export function normalizar(texto: string) {
   return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
+// Deja solo los registros que cumplen todos los filtros a la vez.
 export function filtrarAuditoria(registros: AuditLogEntry[], f: FiltroAuditoria): AuditLogEntry[] {
   const q = normalizar(f.usuario?.trim() ?? "");
   const min = f.desdeMs ?? -Infinity;

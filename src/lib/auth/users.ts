@@ -1,3 +1,5 @@
+// Usuarios del panel: revisa el correo y la contraseña al iniciar sesión.
+// Las contraseñas nunca se guardan tal cual, solo su versión cifrada (bcrypt).
 import "server-only";
 import bcrypt from "bcryptjs";
 import { dbDisponible, getPool, sql } from "@/lib/db";
@@ -47,6 +49,8 @@ function usuariosDev(): StoredUser[] {
   return usuariosDevCache;
 }
 
+// Busca al usuario por correo y compara la contraseña. Si algo no calza,
+// devuelve null (sin decir qué falló, para no darle pistas a un atacante).
 export async function autenticar(
   email: string,
   password: string

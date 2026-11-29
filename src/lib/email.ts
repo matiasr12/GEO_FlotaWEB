@@ -45,6 +45,8 @@ function leerConnectionString(cs: string) {
   return { endpoint: new URL(partes.endpoint), accessKey: partes.accesskey };
 }
 
+// Manda un correo. La "firma" de abajo le prueba a Azure que el pedido viene
+// de nosotros, sin enviar la clave secreta.
 export async function enviarCorreo(params: {
   para: string;
   nombre?: string;
@@ -90,6 +92,8 @@ export async function enviarCorreo(params: {
   }
 }
 
+// Evita que un texto escrito por alguien (un nombre, un comentario) se
+// interprete como código HTML dentro del correo.
 export function escaparHtml(texto: string): string {
   return texto
     .replace(/&/g, "&amp;")

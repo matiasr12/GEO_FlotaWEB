@@ -1,5 +1,8 @@
 "use client";
 
+// Botón sol/luna para cambiar entre modo claro y oscuro. Se recuerda la
+// elección para la próxima visita.
+
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { CLAVE_TEMA, type Tema } from "@/lib/tema";

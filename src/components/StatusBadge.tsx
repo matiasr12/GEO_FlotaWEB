@@ -1,3 +1,5 @@
+// La etiqueta de color que muestra el estado de un equipo (Normal, Crítico,
+// Sin señal, Fuera de turno).
 import { CheckCircle2, XCircle, WifiOff, Moon } from "lucide-react";
 import type { DeviceStatus } from "@/types/device";
 

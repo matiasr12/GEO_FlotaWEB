@@ -1,3 +1,5 @@
+// /api/privacidad/solicitudes/:id: ver el detalle de una solicitud (GET) o
+// cambiarle el estado y dejarle comentarios (PATCH).
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { obtenerSesion } from "@/lib/auth/session";

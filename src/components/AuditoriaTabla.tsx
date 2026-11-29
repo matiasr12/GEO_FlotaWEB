@@ -1,5 +1,8 @@
 "use client";
 
+// Tabla de Auditoría con filtros (usuario, rol, fechas) y botones para
+// descargar lo filtrado en Excel o PDF.
+
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { CalendarDays, ChevronDown, Download, FileText, FilterX, User, X } from "lucide-react";
 import type { AuditLogEntry } from "@/types/audit";
@@ -8,6 +11,7 @@ import { accionTexto, esVisita, filtrarAuditoria, normalizar, ROL_LABEL } from "
 const MAX_SUGERENCIAS = 8;
 const DIA_MS = 24 * 60 * 60 * 1000;
 
+// Arma el Excel en el mismo navegador y lo descarga.
 async function descargarExcel(registros: AuditLogEntry[]) {
   // Import perezoso: exceljs es pesado, solo se carga al exportar.
   const ExcelJS = (await import("exceljs")).default;

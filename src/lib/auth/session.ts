@@ -1,3 +1,6 @@
+// La sesión del usuario: al entrar se le entrega una "credencial" firmada
+// (un JWT) guardada en una cookie, y en cada visita se revisa que sea
+// válida. Si pasa un rato sin actividad, la sesión vence sola.
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
@@ -17,6 +20,8 @@ function inactivityMs() {
   return getEnv().SESSION_INACTIVITY_MINUTES * 60 * 1000;
 }
 
+// Arma la credencial y deja dos cookies: la secreta (con el token) y otra
+// visible que solo dice a qué hora vence.
 export async function crearSesion(user: SessionUser) {
   const expira = new Date(Date.now() + inactivityMs());
   const token = await new SignJWT({ ...user })
@@ -48,6 +53,7 @@ export async function renovarSesion(user: SessionUser) {
   await crearSesion(user);
 }
 
+// ¿Quién está conectado? Devuelve el usuario, o null si no hay sesión válida.
 export async function obtenerSesion(): Promise<SessionUser | null> {
   const store = await cookies();
   const token = store.get(COOKIE_NAME)?.value;

@@ -1,3 +1,4 @@
+// POST /api/auth/logout: cierra la sesión y lo anota en la auditoría.
 import { NextResponse } from "next/server";
 import { obtenerSesion, cerrarSesion } from "@/lib/auth/session";
 import { registrarAuditoria } from "@/lib/audit";

@@ -1,5 +1,8 @@
 "use client";
 
+// Barra de arriba: título de la página, logo, modo claro/oscuro, campana
+// de alertas y menú del usuario (con "Cerrar sesión").
+
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { Bell, UserCircle2, LogOut, MapPin, Menu } from "lucide-react";
@@ -25,21 +28,71 @@ const TITULO_PAGINA: Record<string, string> = {
   "/settings/privacidad": "Privacidad",
 };
 
-// Las dos leen la misma promesa que manda el layout (ver (app)/layout.tsx).
-function PuntoAlerta({ equiposEnAlerta }: { equiposEnAlerta: Promise<Device[]> }) {
-  const equipos = use(equiposEnAlerta);
-  if (equipos.length === 0) return null;
+// Las dos leen la misma promesa que manda el layout (ver (app)/layout.tsx),
+// hasta que llega la primera revisión automática (VigilanteAlertas): desde
+// ahí usan esa lista, que se mantiene al día sola.
+function PuntoAlerta({
+  equiposEnAlerta,
+  enAlertaVivo,
+}: {
+  equiposEnAlerta: Promise<Device[]>;
+  enAlertaVivo: Device[] | null;
+}) {
+  if (enAlertaVivo) return <Punto hay={enAlertaVivo.length > 0} />;
+  return <PuntoDesdePromesa equiposEnAlerta={equiposEnAlerta} />;
+}
+
+function PuntoDesdePromesa({ equiposEnAlerta }: { equiposEnAlerta: Promise<Device[]> }) {
+  return <Punto hay={use(equiposEnAlerta).length > 0} />;
+}
+
+function Punto({ hay }: { hay: boolean }) {
+  if (!hay) return null;
   return <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-danger" />;
 }
 
 function ListaAlertas({
+  equiposEnAlerta,
+  enAlertaVivo,
+  onElegir,
+}: {
+  equiposEnAlerta: Promise<Device[]>;
+  enAlertaVivo: Device[] | null;
+  onElegir: () => void;
+}) {
+  if (enAlertaVivo) return <ContenidoAlertas equipos={enAlertaVivo} onElegir={onElegir} />;
+  return <ListaDesdePromesa equiposEnAlerta={equiposEnAlerta} onElegir={onElegir} />;
+}
+
+function ListaDesdePromesa({
   equiposEnAlerta,
   onElegir,
 }: {
   equiposEnAlerta: Promise<Device[]>;
   onElegir: () => void;
 }) {
-  const equipos = use(equiposEnAlerta);
+  return <ContenidoAlertas equipos={use(equiposEnAlerta)} onElegir={onElegir} />;
+}
+
+// Botón para recibir la notificación del sistema aunque el panel esté en
+// otra pestaña. Solo aparece si el navegador todavía no preguntó.
+function PermisoNotificaciones() {
+  const [permiso, setPermiso] = useState<NotificationPermission | "no-soportado">(() =>
+    typeof Notification === "undefined" ? "no-soportado" : Notification.permission
+  );
+  if (permiso !== "default") return null;
+  return (
+    <button
+      type="button"
+      onClick={async () => setPermiso(await Notification.requestPermission())}
+      className="block w-full border-t border-border px-4 py-2 text-left text-xs text-muted hover:bg-surface hover:text-foreground"
+    >
+      Avisarme aunque esté en otra pestaña
+    </button>
+  );
+}
+
+function ContenidoAlertas({ equipos, onElegir }: { equipos: Device[]; onElegir: () => void }) {
   return (
     <>
       <div className="border-b border-border px-4 py-3">
@@ -73,10 +126,12 @@ function ListaAlertas({
 export function Topbar({
   user,
   equiposEnAlerta,
+  enAlertaVivo,
   onAbrirMenu,
 }: {
   user: SessionUser;
   equiposEnAlerta: Promise<Device[]>;
+  enAlertaVivo: Device[] | null;
   onAbrirMenu: () => void;
 }) {
   const router = useRouter();
@@ -86,6 +141,7 @@ export function Topbar({
   const notifRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  // Si haces clic fuera de la campana o del menú, se cierran solos.
   useEffect(() => {
     if (!notifAbierta && !menuAbierto) return;
 
@@ -151,7 +207,7 @@ export function Topbar({
             {/* Mientras el backend responde la campana se ve sin punto; no
                 bloquea el resto de la página. */}
             <Suspense fallback={null}>
-              <PuntoAlerta equiposEnAlerta={equiposEnAlerta} />
+              <PuntoAlerta equiposEnAlerta={equiposEnAlerta} enAlertaVivo={enAlertaVivo} />
             </Suspense>
           </button>
 
@@ -166,9 +222,12 @@ export function Topbar({
               >
                 <ListaAlertas
                   equiposEnAlerta={equiposEnAlerta}
+                  enAlertaVivo={enAlertaVivo}
                   onElegir={() => setNotifAbierta(false)}
                 />
               </Suspense>
+
+              <PermisoNotificaciones />
 
               <Link
                 href="/alerts"

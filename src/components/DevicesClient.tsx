@@ -1,5 +1,7 @@
 "use client";
 
+// Pantalla de Equipos: la tabla y el botón para agregar o editar un equipo.
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -18,9 +20,16 @@ export function DevicesClient({
 }) {
   const router = useRouter();
   const [devices, setDevices] = useState(devicesIniciales);
+  // Si el servidor manda una lista nueva (al actualizar la pantalla), se usa esa.
+  const [ultimosDelServidor, setUltimosDelServidor] = useState(devicesIniciales);
+  if (ultimosDelServidor !== devicesIniciales) {
+    setUltimosDelServidor(devicesIniciales);
+    setDevices(devicesIniciales);
+  }
   const [editando, setEditando] = useState<Device | null>(null);
   const [modalAbierto, setModalAbierto] = useState(false);
 
+  // Al guardar: si el equipo ya estaba, lo reemplaza; si es nuevo, lo pone primero.
   function onSaved(equipo: Device) {
     setDevices((prev) => {
       const existe = prev.some((d) => d.id === equipo.id);

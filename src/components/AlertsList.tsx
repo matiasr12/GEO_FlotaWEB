@@ -1,5 +1,9 @@
 "use client";
 
+// Lista de alertas con filtros por estado (abiertas, revisadas, cerradas).
+// Cada alerta es una tarjeta con botones para reconocerla, comentarla y
+// ver su historial (bitácora).
+
 import { useState } from "react";
 import { MapPin, Clock, CheckCircle2, History, Send } from "lucide-react";
 import type { Alert, AccionAlerta, EstadoAlerta } from "@/types/alert";
@@ -25,8 +29,16 @@ export function AlertsList({
   puedeGestionar: boolean;
 }) {
   const [alertas, setAlertas] = useState(alertasIniciales);
+  // Cuando el servidor manda alertas nuevas (botón "Actualizar pantalla"
+  // del aviso), se reemplaza la lista sin perder el filtro elegido.
+  const [ultimasDelServidor, setUltimasDelServidor] = useState(alertasIniciales);
+  if (ultimasDelServidor !== alertasIniciales) {
+    setUltimasDelServidor(alertasIniciales);
+    setAlertas(alertasIniciales);
+  }
   const [filtro, setFiltro] = useState<EstadoAlerta | "todas">("todas");
 
+  // Avisa al servidor que la alerta ya se vio y la marca "revisada" en pantalla.
   async function reconocer(id: number, comentario: string) {
     const res = await fetch(`/api/alerts/${id}/acknowledge`, {
       method: "POST",
@@ -106,6 +118,7 @@ export function AlertsList({
   );
 }
 
+// Tarjeta de una sola alerta.
 function AlertCard({
   alerta: a,
   puedeGestionar,
@@ -160,6 +173,7 @@ function AlertCard({
     }
   }
 
+  // Muestra u oculta el historial. Se pide al servidor solo la primera vez que se abre.
   async function alternarBitacora() {
     if (bitacora === null) await cargarBitacora();
     else setBitacora(null);

@@ -210,7 +210,7 @@ async function descargarExcel(devices: Device[], filtros: string[]) {
   const hoja = libro.addWorksheet("Equipos");
 
   hoja.columns = [
-    { header: "Hostname", key: "hostname", width: 22 },
+    { header: "Nombre del equipo", key: "hostname", width: 22 },
     { header: "Trabajador", key: "trabajador", width: 28 },
     { header: "Área", key: "area", width: 24 },
     { header: "Estado", key: "estado", width: 16 },
@@ -398,7 +398,7 @@ export function DeviceTable({
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <CampoBusqueda
             icono={<Monitor className="h-4 w-4" />}
-            placeholder="Buscar hostname..."
+            placeholder="Buscar nombre del equipo..."
             valor={filtroHostname}
             onChange={conReinicioDePagina(setFiltroHostname)}
             opciones={hostnamesDisponibles}
@@ -497,7 +497,7 @@ export function DeviceTable({
       <table className="w-full min-w-[760px] text-left text-sm">
         <thead>
           <tr className="border-b border-border text-muted">
-            <th className="px-5 py-3 font-medium">Hostname</th>
+            <th className="px-5 py-3 font-medium">Nombre del equipo</th>
             <th className="px-5 py-3 font-medium">Trabajador</th>
             <th className="px-5 py-3 font-medium">Área</th>
             <th className="px-5 py-3 font-medium">Estado</th>
@@ -612,7 +612,7 @@ export function DeviceTable({
           <ChevronLeft className="h-4 w-4" />
         </button>
         <span>
-          Page {pagina} of {totalPaginas}
+          Página {pagina} de {totalPaginas}
         </span>
         <button
           onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}

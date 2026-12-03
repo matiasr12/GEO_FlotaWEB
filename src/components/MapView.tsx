@@ -5,7 +5,7 @@
 // gris = fuera de turno.
 
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
-import { MapContainer, TileLayer, LayersControl, CircleMarker, Circle, Popup, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, LayersControl, CircleMarker, Circle, Popup, Tooltip, ZoomControl, useMap } from "react-leaflet";
 import type { CircleMarker as LeafletCircleMarker } from "leaflet";
 import type { Device } from "@/types/device";
 
@@ -125,8 +125,11 @@ export function MapView({
         center={centroMapa}
         zoom={zoom}
         scrollWheelZoom
+        zoomControl={false}
         style={{ height: "100%", width: "100%", background: "var(--background)" }}
       >
+        {/* Botones + / − con su ayuda en español (los de Leaflet dicen "Zoom in/out"). */}
+        <ZoomControl position="topleft" zoomInTitle="Acercar" zoomOutTitle="Alejar" />
         <LayersControl position="topright">
           <LayersControl.BaseLayer checked name="Satélite">
             <TileLayer

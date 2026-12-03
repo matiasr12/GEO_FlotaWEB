@@ -61,7 +61,7 @@ export function DeviceFormModal({
 
         <form onSubmit={onSubmit} className="space-y-3">
           <div>
-            <label className="mb-1 block text-sm text-muted">Hostname</label>
+            <label className="mb-1 block text-sm text-muted">Nombre del equipo</label>
             <input
               required
               value={hostname}

@@ -18,7 +18,7 @@ const ROLE_LABEL: Record<SessionUser["role"], string> = {
 };
 
 const TITULO_PAGINA: Record<string, string> = {
-  "/dashboard": "Dashboard",
+  "/dashboard": "Panel principal",
   "/map": "Mapa de faena",
   "/alerts": "Alertas",
   "/devices": "Equipos",

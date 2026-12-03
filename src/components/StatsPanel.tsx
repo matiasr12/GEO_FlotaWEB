@@ -15,9 +15,9 @@ export function StatsPanel({
   return (
     <div className="rounded-xl border border-border bg-surface p-5">
       <dl className="divide-y divide-border">
-        <Fila label="Total Devices" valor={total} tendencia />
-        <Fila label="Active" valor={activos} tendencia />
-        <Fila label="Alerts" valor={alertas} href="/alerts" />
+        <Fila label="Total de equipos" valor={total} tendencia />
+        <Fila label="Activos" valor={activos} tendencia />
+        <Fila label="Alertas" valor={alertas} href="/alerts" />
       </dl>
     </div>
   );

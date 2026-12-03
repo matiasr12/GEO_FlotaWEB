@@ -37,7 +37,7 @@ export function areaTexto(d: Device) {
 }
 
 const COLUMNAS: ColumnaPdf<Device>[] = [
-  { titulo: "Hostname", ancho: 120, valor: (d) => d.hostname, negrita: true },
+  { titulo: "Equipo", ancho: 120, valor: (d) => d.hostname, negrita: true },
   { titulo: "Trabajador", ancho: 150, valor: (d) => d.custodioNombre },
   { titulo: "Área", ancho: 150, valor: areaTexto },
   {

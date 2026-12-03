@@ -466,14 +466,14 @@ function SuspenderEquiposTitular({
             <input
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar por hostname o trabajador..."
+              placeholder="Buscar por nombre del equipo o trabajador..."
               className="h-9 w-full rounded-lg border border-border bg-surface-alt pl-9 pr-3 text-sm outline-none focus:border-accent"
             />
           </div>
 
           {visibles.length === 0 ? (
             <p className="text-xs text-muted">
-              Ningún equipo coincide. Busca por el hostname o por el nombre del trabajador.
+              Ningún equipo coincide. Busca por el nombre del equipo o del trabajador.
             </p>
           ) : (
             <ul className="flex max-h-56 flex-col gap-1 overflow-y-auto">

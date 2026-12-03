@@ -19,12 +19,12 @@ import { tienePermiso } from "@/lib/auth/rbac";
 
 // Las opciones del menú y el permiso que pide cada una.
 const ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutGrid, permiso: "dashboard:ver" as const },
-  { href: "/map", label: "Map", icon: Map, permiso: "mapa:ver" as const },
-  { href: "/alerts", label: "Alerts", icon: AlertTriangle, permiso: "alertas:ver" as const },
-  { href: "/devices", label: "Devices", icon: Smartphone, permiso: "inventario:ver" as const },
-  { href: "/reports", label: "Reports", icon: FileText, permiso: "reportes:ver" as const },
-  { href: "/settings", label: "Settings", icon: Settings, permiso: undefined },
+  { href: "/dashboard", label: "Panel principal", icon: LayoutGrid, permiso: "dashboard:ver" as const },
+  { href: "/map", label: "Mapa", icon: Map, permiso: "mapa:ver" as const },
+  { href: "/alerts", label: "Alertas", icon: AlertTriangle, permiso: "alertas:ver" as const },
+  { href: "/devices", label: "Equipos", icon: Smartphone, permiso: "inventario:ver" as const },
+  { href: "/reports", label: "Reportes", icon: FileText, permiso: "reportes:ver" as const },
+  { href: "/settings", label: "Configuración", icon: Settings, permiso: undefined },
 ];
 
 export function Sidebar({

@@ -48,7 +48,7 @@ async function generar(req: Request) {
     estado && `Estado: ${ESTADO_LABEL[estado]}`,
     area && `Área: ${area}`,
     trabajador && `Trabajador: "${trabajador}"`,
-    hostname && `Hostname: "${hostname}"`,
+    hostname && `Nombre del equipo: "${hostname}"`,
   ].filter(Boolean) as string[];
 
   const generadoEn = new Date();

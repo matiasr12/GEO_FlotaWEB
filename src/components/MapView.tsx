@@ -5,7 +5,7 @@
 // gris = fuera de turno.
 
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
-import { MapContainer, TileLayer, LayersControl, CircleMarker, Circle, Popup, Tooltip, ZoomControl, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, LayersControl, CircleMarker, Circle, Popup, Tooltip, ZoomControl, Polyline, useMap } from "react-leaflet";
 import type { CircleMarker as LeafletCircleMarker } from "leaflet";
 import type { Device } from "@/types/device";
 
@@ -17,6 +17,8 @@ export interface EquipoEnfocado {
 }
 
 const ZOOM_EQUIPO = 18;
+
+const ESTILO_RASTRO = { color: "#38bdf8", weight: 3, opacity: 0.8, dashArray: "6 6" };
 
 // Vuela hasta el equipo elegido en la tabla y abre su popup.
 function EnfocarEquipo({
@@ -101,12 +103,16 @@ export function MapView({
   zoom = 13,
   altura = "100%",
   enfocado,
+  rastros,
 }: {
   devices: Device[];
   center?: [number, number];
   zoom?: number;
   altura?: string;
   enfocado?: EquipoEnfocado;
+  // Posiciones por las que pasó cada equipo desde que se abrió el mapa
+  // (mapa en vivo). Se dibujan como una línea punteada.
+  rastros?: Map<string, [number, number][]>;
 }) {
   const marcadores = useRef(new Map<string, LeafletCircleMarker>());
   const registrarMarcador = useCallback((id: string, m: LeafletCircleMarker | null) => {
@@ -152,6 +158,13 @@ export function MapView({
         </LayersControl>
 
         <EnfocarEquipo enfocado={enfocado} devices={conUbicacion} marcadores={marcadores} />
+
+        {rastros &&
+          [...rastros].map(([id, puntos]) =>
+            puntos.length > 1 ? (
+              <Polyline key={`rastro-${id}`} positions={puntos} pathOptions={ESTILO_RASTRO} />
+            ) : null
+          )}
 
         {conUbicacion.map((d) => (
           <MarcadorEquipo key={d.id} device={d} registrar={registrarMarcador} />

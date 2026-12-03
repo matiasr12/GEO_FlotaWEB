@@ -23,6 +23,7 @@ export function MapViewClient(props: {
   zoom?: number;
   altura?: string;
   enfocado?: EquipoEnfocado;
+  rastros?: Map<string, [number, number][]>;
 }) {
   return <MapView {...props} />;
 }

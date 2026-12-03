@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { X, Send, MessageSquare, RefreshCw, Mail } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { X, Send, MessageSquare, RefreshCw, Mail, Trash2, Search } from "lucide-react";
+import type { Device } from "@/types/device";
+import { normalizar } from "@/lib/filtro-auditoria";
 import type {
   DataSubjectRequest,
   EstadoSolicitud,
@@ -274,6 +276,17 @@ export function SolicitudDetalleModal({
                 )}
               </section>
 
+              {solicitud.tipoSolicitud === "cancelacion" && solicitud.estado !== "rechazada" && (
+                <EliminarEquiposTitular
+                  solicitudId={solicitud.id}
+                  titular={solicitud.solicitanteNombre}
+                  onEliminados={(nuevasNotas, texto) => {
+                    setNotas(nuevasNotas);
+                    setAviso({ ok: true, texto });
+                  }}
+                />
+              )}
+
               {aviso && (
                 <p
                   className={`rounded-md px-3 py-2 text-sm ${
@@ -324,5 +337,197 @@ export function SolicitudDetalleModal({
         </div>
       </div>
     </div>
+  );
+}
+
+// Solicitud de cancelación: lista los equipos del titular (por su nombre) y
+// permite borrarlos del sistema con todas sus lecturas y alertas. Se puede
+// buscar otro equipo por hostname o trabajador si el nombre no coincide.
+function EliminarEquiposTitular({
+  solicitudId,
+  titular,
+  onEliminados,
+}: {
+  solicitudId: string;
+  titular: string;
+  onEliminados: (notas: NotaSolicitud[], texto: string) => void;
+}) {
+  const [equipos, setEquipos] = useState<Device[] | null>(null);
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  const [busqueda, setBusqueda] = useState(titular);
+  const [seleccion, setSeleccion] = useState<Set<string>>(new Set());
+  const [confirmando, setConfirmando] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Al abrir: trae el inventario y deja marcados los equipos cuyo
+  // trabajador se llama igual que el titular.
+  useEffect(() => {
+    let cancelado = false;
+    fetch("/api/devices")
+      .then(async (res) => {
+        const data = await res.json();
+        if (cancelado) return;
+        if (!res.ok) throw new Error(data.error ?? "No se pudo cargar el inventario");
+        const lista = data as Device[];
+        setEquipos(lista);
+        const nombre = normalizar(titular.trim());
+        setSeleccion(new Set(lista.filter((d) => normalizar(d.custodioNombre.trim()) === nombre).map((d) => d.id)));
+      })
+      .catch((err) => !cancelado && setErrorCarga(err.message));
+    return () => {
+      cancelado = true;
+    };
+  }, [titular]);
+
+  // Equipos que coinciden con la búsqueda, más los ya marcados (para que
+  // no desaparezcan de la vista al cambiar el texto).
+  const visibles = useMemo(() => {
+    if (!equipos) return [];
+    const q = normalizar(busqueda.trim());
+    return equipos.filter(
+      (d) =>
+        seleccion.has(d.id) ||
+        (q.length >= 2 && (normalizar(d.hostname).includes(q) || normalizar(d.custodioNombre).includes(q)))
+    );
+  }, [equipos, busqueda, seleccion]);
+
+  const elegidos = equipos?.filter((d) => seleccion.has(d.id)) ?? [];
+
+  function alternar(id: string) {
+    setConfirmando(false);
+    setSeleccion((prev) => {
+      const s = new Set(prev);
+      if (s.has(id)) s.delete(id);
+      else s.add(id);
+      return s;
+    });
+  }
+
+  async function eliminar() {
+    setEliminando(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/privacidad/solicitudes/${solicitudId}/eliminar-equipos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ equipoIds: elegidos.map((d) => d.id) }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error ?? `Error ${res.status} del servidor`);
+        return;
+      }
+      const borrados = new Set(elegidos.map((d) => d.id));
+      setEquipos((prev) => prev?.filter((d) => !borrados.has(d.id)) ?? null);
+      setSeleccion(new Set());
+      setConfirmando(false);
+      onEliminados(
+        data.notas,
+        `Se eliminaron ${data.eliminados.length} equipo(s): ${data.eliminados.join(", ")}. ` +
+          `Recuerda cambiar el estado a "Resuelta" y avisar al titular.`
+      );
+    } catch {
+      setError("Sin conexión con el panel.");
+    } finally {
+      setEliminando(false);
+    }
+  }
+
+  return (
+    <section className="rounded-lg border border-danger/40 p-4">
+      <h3 className="mb-1 flex items-center gap-2 text-sm font-medium">
+        <Trash2 className="h-4 w-4 text-danger" />
+        Eliminar equipos del titular
+      </h3>
+      <p className="mb-3 text-xs text-muted">
+        Borra del sistema el equipo, todas sus lecturas de ubicación, sus alertas y su historial. Si
+        el trabajador queda sin equipos, también se borra su registro. No se puede deshacer. Si la
+        app GeoFlota sigue instalada en el equipo, desinstálala o volverá a aparecer con su próxima
+        lectura.
+      </p>
+
+      {errorCarga && <p className="text-sm text-danger">{errorCarga}</p>}
+      {!equipos && !errorCarga && <p className="text-xs text-muted">Cargando equipos...</p>}
+
+      {equipos && (
+        <div className="flex flex-col gap-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              placeholder="Buscar por hostname o trabajador..."
+              className="h-9 w-full rounded-lg border border-border bg-surface-alt pl-9 pr-3 text-sm outline-none focus:border-accent"
+            />
+          </div>
+
+          {visibles.length === 0 ? (
+            <p className="text-xs text-muted">
+              Ningún equipo coincide. Busca por el hostname o por el nombre del trabajador.
+            </p>
+          ) : (
+            <ul className="flex max-h-56 flex-col gap-1 overflow-y-auto">
+              {visibles.map((d) => (
+                <li key={d.id}>
+                  <label className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-surface-alt">
+                    <input
+                      type="checkbox"
+                      checked={seleccion.has(d.id)}
+                      onChange={() => alternar(d.id)}
+                      className="h-4 w-4 accent-[var(--danger)]"
+                    />
+                    <span className="font-medium">{d.hostname}</span>
+                    <span className="truncate text-xs text-muted">
+                      {d.custodioNombre}
+                      {d.area ? ` · ${d.area}` : ""}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {!confirmando ? (
+            <button
+              type="button"
+              onClick={() => setConfirmando(true)}
+              disabled={elegidos.length === 0}
+              className="inline-flex items-center gap-2 self-start rounded-lg border border-danger px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10 disabled:opacity-50"
+            >
+              <Trash2 className="h-4 w-4" />
+              Eliminar {elegidos.length} equipo(s)
+            </button>
+          ) : (
+            <div className="rounded-lg bg-danger/10 p-3 text-sm">
+              <p className="mb-2">
+                ¿Eliminar definitivamente <strong>{elegidos.map((d) => d.hostname).join(", ")}</strong> y
+                todos sus datos?
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={eliminar}
+                  disabled={eliminando}
+                  className="rounded-lg bg-danger px-4 py-1.5 text-sm font-medium text-white hover:bg-danger/90 disabled:opacity-50"
+                >
+                  {eliminando ? "Eliminando..." : "Sí, eliminar"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmando(false)}
+                  disabled={eliminando}
+                  className="rounded-lg border border-border px-4 py-1.5 text-sm text-muted hover:text-foreground"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          )}
+
+          {error && <p className="text-sm text-danger">{error}</p>}
+        </div>
+      )}
+    </section>
   );
 }

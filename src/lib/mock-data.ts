@@ -106,6 +106,14 @@ export function actualizarMockDevice(id: string, cambios: Partial<Device>): Devi
   return devices[idx];
 }
 
+// Saca un equipo de la lista de prueba. Devuelve su hostname, o null si no estaba.
+export function eliminarMockDevice(id: string): string | null {
+  const devices = getMockDevices();
+  const idx = devices.findIndex((d) => d.id === id);
+  if (idx === -1) return null;
+  return devices.splice(idx, 1)[0].hostname;
+}
+
 export function crearMockDevice(input: {
   hostname: string;
   custodioNombre: string;

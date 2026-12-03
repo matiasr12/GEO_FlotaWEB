@@ -25,6 +25,7 @@ export const ACCION_LABEL: Record<string, string> = {
   avisar_titular: "Avisó al titular por correo",
   exportar_pdf_equipos: "Exportó PDF de equipos",
   exportar_pdf_auditoria: "Exportó PDF de auditoría",
+  exportar_pdf_alertas: "Exportó PDF de alertas",
   // Visitas a páginas: ya no se registran, pero quedan en registros
   // antiguos (la tabla es de solo inserción, no se borran).
   ver_dashboard: "Vio el dashboard",

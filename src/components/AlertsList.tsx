@@ -25,6 +25,8 @@ import {
 import type { Alert, AccionAlerta, EstadoAlerta } from "@/types/alert";
 import { normalizar } from "@/lib/filtro-auditoria";
 import {
+  coordenadas,
+  dondeEstaba,
   ESTADO_ALERTA_LABEL,
   filtrarAlertas,
   filtrarAlertasSinEstado,
@@ -62,7 +64,8 @@ async function descargarExcel(alertas: Alert[]) {
     { header: "Inicio", key: "inicio", width: 22 },
     { header: "Equipo", key: "equipo", width: 22 },
     { header: "Trabajador", key: "trabajador", width: 26 },
-    { header: "Área", key: "area", width: 30 },
+    { header: "Área asignada", key: "area", width: 30 },
+    { header: "Dónde estaba", key: "donde", width: 30 },
     { header: "Faena", key: "faena", width: 22 },
     { header: "Estado", key: "estado", width: 12 },
     { header: "Cierre", key: "cierre", width: 22 },
@@ -77,6 +80,7 @@ async function descargarExcel(alertas: Alert[]) {
       equipo: a.hostname,
       trabajador: a.custodioNombre,
       area: a.area ?? "",
+      donde: dondeEstaba(a),
       faena: a.faena ?? "",
       estado: ESTADO_ALERTA_LABEL[a.estado],
       cierre: a.fechaCierre ? new Date(a.fechaCierre).toLocaleString("es-CL") : "",
@@ -498,9 +502,10 @@ function AlertCard({
           <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-muted">
             <span className="flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5" />
-              {a.ubicacion
-                ? `${a.ubicacion.lat.toFixed(4)}, ${a.ubicacion.lng.toFixed(4)}`
-                : (a.area ?? a.faena ?? "Área desconocida")}
+              {a.area ? `Salió de ${a.area} · ` : ""}
+              {a.areaDetectada
+                ? `estaba en ${a.areaDetectada}${coordenadas(a) ? ` (${coordenadas(a)})` : ""}`
+                : `estaba fuera de las áreas registradas${coordenadas(a) ? `: ${coordenadas(a)}` : ""}`}
             </span>
             <span className="flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" />

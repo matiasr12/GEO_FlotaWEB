@@ -5,6 +5,7 @@ import { tienePermiso } from "@/lib/auth/rbac";
 import { listarAlertas } from "@/lib/alerts";
 import { registrarAuditoria } from "@/lib/audit";
 import {
+  dondeEstaba,
   ESTADO_ALERTA_LABEL,
   filtrarAlertas,
   formatearDuracion,
@@ -17,6 +18,19 @@ import type { Alert, EstadoAlerta } from "@/types/alert";
 function numero(valor: string | null): number | undefined {
   const n = Number(valor);
   return valor && Number.isFinite(n) ? n : undefined;
+}
+
+// "29-11-2026 17:03": formato corto de 24 h para que la fecha quepa entera.
+function fechaCorta(fecha: string) {
+  return new Date(fecha).toLocaleString("es-CL", {
+    timeZone: "America/Santiago",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).replace(",", "");
 }
 
 const COLOR_ESTADO: Record<EstadoAlerta, string> = {
@@ -69,23 +83,19 @@ async function generar(req: Request) {
       { etiqueta: "Cerradas", valor: contar("cerrada"), color: COLOR_ESTADO.cerrada },
     ],
     columnas: [
-      { titulo: "Inicio", ancho: 105, valor: (a) => fechaHora(a.fechaInicio) },
-      { titulo: "Equipo", ancho: 110, valor: (a) => a.hostname, negrita: true },
-      { titulo: "Trabajador", ancho: 120, valor: (a) => a.custodioNombre },
-      { titulo: "Área", ancho: 115, valor: (a) => a.area ?? "—" },
+      { titulo: "Inicio", ancho: 85, valor: (a) => fechaCorta(a.fechaInicio) },
+      { titulo: "Equipo", ancho: 105, valor: (a) => a.hostname, negrita: true },
+      { titulo: "Trabajador", ancho: 110, valor: (a) => a.custodioNombre },
+      { titulo: "Área asignada", ancho: 120, valor: (a) => a.area ?? "—" },
+      { titulo: "Dónde estaba", ancho: 155, valor: dondeEstaba },
       {
         titulo: "Estado",
-        ancho: 60,
+        ancho: 55,
         valor: (a) => ESTADO_ALERTA_LABEL[a.estado],
         color: (a) => COLOR_ESTADO[a.estado],
       },
-      { titulo: "Cierre", ancho: 105, valor: (a) => (a.fechaCierre ? fechaHora(a.fechaCierre) : "—") },
-      { titulo: "Duración", ancho: 65, valor: (a) => formatearDuracion(a.duracionMinutos) },
-      {
-        titulo: "Ubicación",
-        ancho: 90,
-        valor: (a) => (a.ubicacion ? `${a.ubicacion.lat.toFixed(4)}, ${a.ubicacion.lng.toFixed(4)}` : "—"),
-      },
+      { titulo: "Cierre", ancho: 85, valor: (a) => (a.fechaCierre ? fechaCorta(a.fechaCierre) : "—") },
+      { titulo: "Duración", ancho: 55, valor: (a) => formatearDuracion(a.duracionMinutos) },
     ],
     filas: alertas,
     textoVacio: "Ninguna alerta coincide con los filtros.",

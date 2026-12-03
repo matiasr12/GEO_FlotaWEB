@@ -12,7 +12,11 @@ export interface Alert {
   equipoId: string;
   hostname: string;
   custodioNombre: string;
-  area: string | null;
+  area: string | null; // área ASIGNADA de la que salió (Alertas.AreaId)
+  // Dónde estaba el equipo al abrirse la alerta: el área cuyo polígono
+  // contiene la lectura o, si no, la de un router conocido que veía.
+  // null = fuera de toda área registrada (queda solo la coordenada).
+  areaDetectada: string | null;
   faena: string | null;
   estado: EstadoAlerta;
   ubicacion: { lat: number; lng: number } | null; // de DeviceRecordId

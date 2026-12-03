@@ -37,6 +37,16 @@ export function formatearDuracion(minutos: number): string {
   return resto === 0 ? `${horas} h` : `${horas} h ${resto} min`;
 }
 
+export function coordenadas(a: Alert): string | null {
+  return a.ubicacion ? `${a.ubicacion.lat.toFixed(4)}, ${a.ubicacion.lng.toFixed(4)}` : null;
+}
+
+// Dónde estaba el equipo cuando salió: el área en que se detectó o, si no
+// cayó en ninguna área registrada, sus coordenadas.
+export function dondeEstaba(a: Alert): string {
+  return a.areaDetectada ?? coordenadas(a) ?? "Sin ubicación";
+}
+
 const PESO_ESTADO: Record<EstadoAlerta, number> = { abierta: 0, revisada: 1, cerrada: 2 };
 
 // Todas las condiciones menos el estado: así los contadores de los botones

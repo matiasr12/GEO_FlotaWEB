@@ -56,7 +56,8 @@ async function listarAlertasMemoria(): Promise<Alert[]> {
         equipoId: d.id,
         hostname: d.hostname,
         custodioNombre: d.custodioNombre,
-        area: d.areaDetectada ?? d.area ?? null,
+        area: d.area ?? null,
+        areaDetectada: d.areaDetectada ?? null,
         faena: d.faena ?? null,
         estado: estadosMemoria.get(id) ?? "abierta",
         ubicacion: d.ubicacion ? { lat: d.ubicacion.lat, lng: d.ubicacion.lng } : null,
@@ -97,6 +98,52 @@ export async function describirAlerta(alertaId: number): Promise<string> {
 
 // --- Caso real: dbo.Alertas / dbo.AccionesAlerta en Azure SQL.
 
+// SELECT de las alertas. conAreaDetectada agrega dónde estaba el equipo:
+// el área cuyo polígono contiene la lectura (la más chica si se superponen),
+// igual que la geocerca del backend, o si no cae en ninguno, el área del
+// primer router conocido que veía (Bssids es JSON: lista de textos o de
+// objetos {bssid, dBm}).
+function consultaAlertas(conAreaDetectada: boolean) {
+  return `
+    SELECT
+      al.Id, al.EquipoId, al.Estado, al.FechaInicio, al.FechaCierre,
+      e.ComputerName, e.CodigoActivo,
+      p.Nombre AS PersonalNombre, p.Apellido AS PersonalApellido,
+      ar.Nombre AS AreaNombre,
+      fa.Nombre AS FaenaNombre,
+      dr.Latitud, dr.Longitud,
+      ${conAreaDetectada ? "COALESCE(poli.Nombre, router.Nombre)" : "NULL"} AS AreaDetectada
+    FROM Alertas al
+    JOIN Equipos e ON e.Id = al.EquipoId
+    LEFT JOIN Personal p ON p.Id = e.PersonalId
+    LEFT JOIN Areas ar ON ar.Id = al.AreaId
+    LEFT JOIN Faenas fa ON fa.Id = ar.FaenaId
+    LEFT JOIN DeviceRecords dr ON dr.Id = al.DeviceRecordId
+    ${
+      conAreaDetectada
+        ? `OUTER APPLY (
+      SELECT TOP 1 a2.Nombre
+      FROM Areas a2
+      WHERE a2.Poligono IS NOT NULL
+        AND dr.Latitud IS NOT NULL AND dr.Longitud IS NOT NULL
+        AND a2.Poligono.STContains(geography::Point(dr.Latitud, dr.Longitud, 4326)) = 1
+      ORDER BY a2.Poligono.STArea()
+    ) poli
+    OUTER APPLY (
+      SELECT TOP 1 a3.Nombre
+      FROM OPENJSON(CASE WHEN ISJSON(dr.Bssids) = 1 THEN dr.Bssids END) j
+      JOIN BssidsArea ba
+        ON ba.Bssid = LOWER(CASE WHEN j.type = 5 THEN JSON_VALUE(j.value, '$.bssid') ELSE j.value END)
+      JOIN Areas a3 ON a3.Id = ba.AreaId
+    ) router`
+        : ""
+    }
+    ORDER BY
+      CASE al.Estado WHEN 'abierta' THEN 0 WHEN 'revisada' THEN 1 ELSE 2 END,
+      al.FechaInicio DESC
+  `;
+}
+
 // Trae todas las alertas junto con el equipo, la persona, el área y la
 // ubicación de cada una.
 export async function listarAlertas(): Promise<Alert[]> {
@@ -105,24 +152,15 @@ export async function listarAlertas(): Promise<Alert[]> {
   }
 
   const pool = await getPool();
-  const result = await pool.request().query(`
-    SELECT
-      al.Id, al.EquipoId, al.Estado, al.FechaInicio, al.FechaCierre,
-      e.ComputerName, e.CodigoActivo,
-      p.Nombre AS PersonalNombre, p.Apellido AS PersonalApellido,
-      ar.Nombre AS AreaNombre,
-      fa.Nombre AS FaenaNombre,
-      dr.Latitud, dr.Longitud
-    FROM Alertas al
-    JOIN Equipos e ON e.Id = al.EquipoId
-    LEFT JOIN Personal p ON p.Id = e.PersonalId
-    LEFT JOIN Areas ar ON ar.Id = al.AreaId
-    LEFT JOIN Faenas fa ON fa.Id = ar.FaenaId
-    LEFT JOIN DeviceRecords dr ON dr.Id = al.DeviceRecordId
-    ORDER BY
-      CASE al.Estado WHEN 'abierta' THEN 0 WHEN 'revisada' THEN 1 ELSE 2 END,
-      al.FechaInicio DESC
-  `);
+  // Si la parte de "dónde estaba" falla (p. ej. un área con un polígono
+  // inválido), las alertas se muestran igual, solo con sus coordenadas.
+  let result;
+  try {
+    result = await pool.request().query(consultaAlertas(true));
+  } catch (err) {
+    console.error("[alerts] no se pudo calcular el área detectada, se omite:", err);
+    result = await pool.request().query(consultaAlertas(false));
+  }
 
   return result.recordset.map((r) => {
     const nombre = [r.PersonalNombre, r.PersonalApellido].filter(Boolean).join(" ").trim();
@@ -134,6 +172,7 @@ export async function listarAlertas(): Promise<Alert[]> {
       hostname: r.ComputerName || r.CodigoActivo,
       custodioNombre: nombre || "Sin asignar",
       area: r.AreaNombre ?? null,
+      areaDetectada: r.AreaDetectada ?? null,
       faena: r.FaenaNombre ?? null,
       estado: r.Estado as EstadoAlerta,
       ubicacion: r.Latitud != null && r.Longitud != null ? { lat: r.Latitud, lng: r.Longitud } : null,

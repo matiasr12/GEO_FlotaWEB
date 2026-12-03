@@ -49,9 +49,9 @@ export default async function SettingsPage() {
             href="/settings/privacidad"
             className="rounded-xl border border-border bg-surface p-5 hover:border-accent"
           >
-            <p className="font-medium">Solicitudes de titulares de datos</p>
+            <p className="font-medium">Solicitudes y gestión de equipos</p>
             <p className="text-sm text-muted">
-              Registro de solicitudes de acceso, rectificación o cancelación.
+              Peticiones sobre datos personales y equipos: acceso, corrección, baja del equipo u oposición.
             </p>
           </Link>
         )}

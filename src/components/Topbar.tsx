@@ -25,7 +25,7 @@ const TITULO_PAGINA: Record<string, string> = {
   "/reports": "Reportes",
   "/settings": "Configuración",
   "/settings/auditoria": "Auditoría",
-  "/settings/privacidad": "Privacidad",
+  "/settings/privacidad": "Solicitudes",
 };
 
 // Las dos leen la misma promesa que manda el layout (ver (app)/layout.tsx),

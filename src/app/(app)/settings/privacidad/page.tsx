@@ -40,10 +40,11 @@ export default async function PrivacidadPage() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-lg font-semibold">Derechos del titular de datos</h1>
+        <h1 className="text-lg font-semibold">Solicitudes y gestión de equipos</h1>
         <p className="text-sm text-muted">
-          Registro de solicitudes de acceso, rectificación, cancelación u
-          oposición sobre datos de ubicación asociados a una persona.
+          Registro de peticiones de un trabajador sobre sus datos de ubicación y
+          su equipo: ver sus datos, corregirlos, dar de baja el equipo u
+          oponerse a su uso.
         </p>
       </div>
       <DataRequestForm solicitudesIniciales={solicitudes} personas={personas} />

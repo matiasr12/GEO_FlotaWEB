@@ -219,9 +219,9 @@ export function DataRequestForm({
           </p>
         )}
         <p className="mt-3 text-xs text-muted">
-          Esta primera versión solo deja la solicitud registrada para gestión
-          manual; la eliminación/entrega automática de datos queda para una
-          siguiente iteración.
+          Abre una solicitud para gestionarla: cambiar su estado, avisar al
+          titular y, en una de cancelación, suspender (dar de baja) sus equipos
+          sin borrar su historial.
         </p>
       </form>
 

@@ -1,8 +1,16 @@
 // Cómo se ve un equipo (notebook) dentro del panel y cómo llega desde el backend.
 
 // normal = en su área; alerta = fuera de su área; sin_senal = no reporta hace
-// rato; fuera_de_turno = el trabajador no está en su horario.
-export type DeviceStatus = "normal" | "alerta" | "sin_senal" | "fuera_de_turno";
+// rato; fuera_de_turno = el trabajador no está en su horario; suspendido =
+// dado de baja (ya no se usa en la empresa, se conserva para auditoría).
+export type DeviceStatus = "normal" | "alerta" | "sin_senal" | "fuera_de_turno" | "suspendido";
+
+// Cuándo, quién y por qué se suspendió un equipo (dbo.Equipos, sql/006).
+export interface Suspension {
+  fecha: string; // ISO
+  por: string | null; // correo de quien lo suspendió
+  motivo: string | null;
+}
 
 // Dónde estaba el equipo en la última lectura.
 export interface DevicePosition {
@@ -38,6 +46,8 @@ export interface Device {
   // lib/personal.ts.
   correo?: string | null;
   telefono?: string | null;
+  // Solo si el equipo está suspendido (estado = "suspendido").
+  suspension?: Suspension | null;
 }
 
 // Forma real de un elemento de GET /api/equipos (ver db.js:207-255 del backend).

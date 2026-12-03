@@ -17,6 +17,7 @@ export const ACCION_LABEL: Record<string, string> = {
   editar_equipo: "Editó un equipo",
   comentar_equipo: "Comentó un equipo",
   eliminar_equipo: "Eliminó un equipo",
+  suspender_equipo: "Suspendió un equipo",
   reconocer_alerta: "Reconoció una alerta",
   comentar_alerta: "Comentó una alerta",
   solicitud_titular_datos: "Registró solicitud de datos",

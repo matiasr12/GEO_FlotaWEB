@@ -13,6 +13,7 @@ export type AuditAction =
   | "editar_equipo"
   | "comentar_equipo"
   | "eliminar_equipo"
+  | "suspender_equipo"
   | "reconocer_alerta"
   | "comentar_alerta"
   | "solicitud_titular_datos"

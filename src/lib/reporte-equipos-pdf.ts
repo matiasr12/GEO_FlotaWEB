@@ -11,6 +11,7 @@ export const ESTADO_LABEL: Record<DeviceStatus, string> = {
   alerta: "Alerta",
   sin_senal: "Sin señal",
   fuera_de_turno: "Fuera de turno",
+  suspendido: "Suspendido",
 };
 
 const ESTADO_COLOR: Record<DeviceStatus, string> = {
@@ -18,6 +19,7 @@ const ESTADO_COLOR: Record<DeviceStatus, string> = {
   alerta: "#ca8a04",
   sin_senal: "#dc2626",
   fuera_de_turno: "#64748b",
+  suspendido: "#94a3b8",
 };
 
 // Área asignada al equipo: la que usa el filtro del reporte.

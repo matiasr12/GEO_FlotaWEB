@@ -3,6 +3,7 @@ import { cache } from "react";
 import { getEnv } from "@/lib/env";
 import type { Device, EquipoApiDTO } from "@/types/device";
 import { getMockDevices } from "@/lib/mock-data";
+import { aplicarSuspensiones, obtenerSuspendidos } from "@/lib/equipos-suspendidos";
 
 /**
  * Cliente server-side hacia la API del backend (Azure). El token
@@ -114,14 +115,17 @@ async function fetchDaemonAPI<T>(path: string, init?: RequestInit): Promise<T> {
 // hacer dos.
 export const listarEquipos = cache(async (): Promise<Device[]> => {
   if (getEnv().USE_MOCK_DATA) {
-    return getMockDevices();
+    return aplicarSuspensiones(getMockDevices(), await obtenerSuspendidos());
   }
 
   try {
-    const { equipos } = await fetchDaemonAPI<{ equipos: EquipoApiDTO[] }>(
-      "/api/equipos"
-    );
-    return equipos.map(mapEquipoToDevice);
+    // Los suspendidos (dados de baja) se leen de la base del panel y pisan
+    // el estado que calcula el backend: siguen apareciendo, como "Suspendido".
+    const [{ equipos }, suspendidos] = await Promise.all([
+      fetchDaemonAPI<{ equipos: EquipoApiDTO[] }>("/api/equipos"),
+      obtenerSuspendidos(),
+    ]);
+    return aplicarSuspensiones(equipos.map(mapEquipoToDevice), suspendidos);
   } catch (err) {
     console.error("[daemon-api] fallo la llamada a /api/equipos:", err);
     return [];

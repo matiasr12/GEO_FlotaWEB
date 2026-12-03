@@ -1,7 +1,8 @@
-// POST /api/privacidad/solicitudes/:id/eliminar-equipos
-// Solicitud de cancelación: borra del sistema los equipos elegidos (con sus
-// lecturas, alertas e historial) y deja constancia en la bitácora de la
-// solicitud y en auditoría.
+// POST /api/privacidad/solicitudes/:id/suspender-equipos
+// Solicitud de cancelación: suspende (da de baja) los equipos elegidos. No
+// borra nada: el equipo sigue en el inventario como "Suspendido" con todas
+// sus lecturas y alertas para auditoría. Queda constancia en la bitácora de
+// la solicitud y en auditoría.
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { obtenerSesion } from "@/lib/auth/session";
@@ -12,7 +13,7 @@ import {
   listarNotas,
   obtenerSolicitud,
 } from "@/lib/data-subject-requests";
-import { eliminarEquipos } from "@/lib/devices";
+import { suspenderEquipos } from "@/lib/equipos-suspendidos";
 import { registrarAuditoria } from "@/lib/audit";
 
 const bodySchema = z.object({
@@ -43,7 +44,7 @@ export async function POST(req: Request, { params }: Ctx) {
   }
   if (solicitud.tipoSolicitud !== "cancelacion") {
     return NextResponse.json(
-      { error: "Solo una solicitud de cancelación permite eliminar equipos" },
+      { error: "Solo una solicitud de cancelación permite suspender equipos" },
       { status: 400 }
     );
   }
@@ -51,38 +52,35 @@ export async function POST(req: Request, { params }: Ctx) {
     return NextResponse.json({ error: "La solicitud está rechazada" }, { status: 400 });
   }
 
+  const motivo = `Cancelación solicitada por ${solicitud.solicitanteNombre}`;
   let resultado;
   try {
-    resultado = await eliminarEquipos([...new Set(parsed.data.equipoIds)]);
+    resultado = await suspenderEquipos([...new Set(parsed.data.equipoIds)], user, motivo);
   } catch (err) {
-    console.error("[privacidad] no se pudieron eliminar los equipos:", err);
-    const motivo = err instanceof Error ? err.message : String(err);
-    return NextResponse.json({ error: `No se eliminó nada. Motivo: ${motivo}` }, { status: 500 });
+    console.error("[privacidad] no se pudieron suspender los equipos:", err);
+    const texto = err instanceof Error ? err.message : String(err);
+    const falta = /Suspendido/i.test(texto) ? " (falta ejecutar sql/006_equipos_suspension.sql en Azure SQL)" : "";
+    return NextResponse.json({ error: `No se suspendió ningún equipo${falta}. Motivo: ${texto}` }, { status: 500 });
   }
 
-  if (resultado.hostnames.length === 0) {
-    return NextResponse.json({ error: "Esos equipos ya no existen" }, { status: 404 });
+  if (resultado.suspendidos.length === 0) {
+    const error = resultado.yaSuspendidos.length
+      ? `Ya estaban suspendidos: ${resultado.yaSuspendidos.join(", ")}`
+      : "Esos equipos no existen";
+    return NextResponse.json({ error }, { status: 409 });
   }
 
-  const personas =
-    resultado.personasEliminadas > 0
-      ? ` También se borró su registro de personal (${resultado.personasEliminadas}).`
-      : "";
   await agregarNota(id, user, {
     tipo: "comentario",
     comentario:
-      `Equipos eliminados del sistema con sus lecturas de ubicación y alertas: ` +
-      `${resultado.hostnames.join(", ")}.${personas}`,
+      `Equipos suspendidos (dados de baja, se conservan para auditoría): ` +
+      `${resultado.suspendidos.join(", ")}.`,
   });
   await registrarAuditoria({
     user,
-    action: "eliminar_equipo",
-    detalle: `${resultado.hostnames.join(", ")} · cancelación solicitada por ${solicitud.solicitanteNombre}`,
+    action: "suspender_equipo",
+    detalle: `${resultado.suspendidos.join(", ")} · ${motivo}`,
   });
 
-  return NextResponse.json({
-    eliminados: resultado.hostnames,
-    personasEliminadas: resultado.personasEliminadas,
-    notas: await listarNotas(id),
-  });
+  return NextResponse.json({ ...resultado, notas: await listarNotas(id) });
 }

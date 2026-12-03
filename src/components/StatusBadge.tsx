@@ -1,6 +1,6 @@
 // La etiqueta de color que muestra el estado de un equipo (Normal, Crítico,
-// Sin señal, Fuera de turno).
-import { CheckCircle2, XCircle, WifiOff, Moon } from "lucide-react";
+// Sin señal, Fuera de turno, Suspendido).
+import { CheckCircle2, XCircle, WifiOff, Moon, Ban } from "lucide-react";
 import type { DeviceStatus } from "@/types/device";
 
 const CONFIG: Record<DeviceStatus, { label: string; className: string; icon: typeof CheckCircle2 }> = {
@@ -23,6 +23,11 @@ const CONFIG: Record<DeviceStatus, { label: string; className: string; icon: typ
     label: "FUERA DE TURNO",
     className: "bg-muted/20 text-muted",
     icon: Moon,
+  },
+  suspendido: {
+    label: "SUSPENDIDO",
+    className: "border border-dashed border-muted/60 text-muted",
+    icon: Ban,
   },
 };
 

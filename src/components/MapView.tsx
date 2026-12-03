@@ -182,7 +182,7 @@ const MarcadorEquipo = React.memo(function MarcadorEquipo({
   const color =
     d.estado === "sin_senal"
       ? ROJO
-      : d.estado === "fuera_de_turno"
+      : d.estado === "fuera_de_turno" || d.estado === "suspendido"
         ? GRIS
         : d.estado === "alerta"
           ? AMARILLO

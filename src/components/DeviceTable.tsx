@@ -31,6 +31,7 @@ const ESTADO_LABEL: Record<DeviceStatus, string> = {
   alerta: "Alerta",
   sin_senal: "Sin señal",
   fuera_de_turno: "Fuera de turno",
+  suspendido: "Suspendido",
 };
 
 const MAX_SUGERENCIAS = 8;
@@ -561,6 +562,16 @@ export function DeviceTable({
               </td>
               <td className="px-5 py-3">
                 <StatusBadge estado={d.estado} />
+                {d.suspension && (
+                  <p
+                    className="mt-1 text-xs text-muted"
+                    title={[d.suspension.motivo, d.suspension.por && `por ${d.suspension.por}`]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  >
+                    De baja desde {new Date(d.suspension.fecha).toLocaleDateString("es-CL")}
+                  </p>
+                )}
               </td>
               <td className="px-5 py-3">
                 <ComentarioCell device={d} editable={puedeComentar} />

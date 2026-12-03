@@ -23,7 +23,7 @@ export default async function DashboardPage() {
     ...contactos.get(normalizarRut(d.custodioId)),
   }));
 
-  const activos = devices.filter((d) => d.estado !== "sin_senal").length;
+  const activos = devices.filter((d) => d.estado !== "sin_senal" && d.estado !== "suspendido").length;
   const alertas = devices.filter((d) => d.estado === "alerta").length;
   // Los equipos en alerta van primero en la lista.
   const ordenados = [...devices].sort((a, b) =>

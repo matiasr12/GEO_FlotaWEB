@@ -6,6 +6,7 @@ import { obtenerComentarios } from "@/lib/device-comments";
 import { listarAreas } from "@/lib/areas";
 import { normalizarRut, obtenerContactos } from "@/lib/personal";
 import { DashboardClient } from "@/components/DashboardClient";
+import { ActualizacionEnVivo } from "@/components/ActualizacionEnVivo";
 
 export default async function DashboardPage() {
   const user = await obtenerSesion();
@@ -23,21 +24,30 @@ export default async function DashboardPage() {
     ...contactos.get(normalizarRut(d.custodioId)),
   }));
 
-  const activos = devices.filter((d) => d.estado !== "sin_senal" && d.estado !== "suspendido").length;
+  const activos = devices.filter(
+    (d) => d.estado !== "sin_senal" && d.estado !== "suspendido",
+  ).length;
   const alertas = devices.filter((d) => d.estado === "alerta").length;
   // Los equipos en alerta van primero en la lista.
   const ordenados = [...devices].sort((a, b) =>
-    a.estado === "alerta" ? -1 : b.estado === "alerta" ? 1 : 0
+    a.estado === "alerta" ? -1 : b.estado === "alerta" ? 1 : 0,
   );
 
   return (
-    <DashboardClient
-      devices={devices}
-      areas={areas}
-      ordenados={ordenados}
-      activos={activos}
-      alertas={alertas}
-      puedeComentar={user ? tienePermiso(user.role, "inventario:editar") : false}
-    />
+    <div className="flex flex-col gap-3">
+      <div className="flex justify-end">
+        <ActualizacionEnVivo />
+      </div>
+      <DashboardClient
+        devices={devices}
+        areas={areas}
+        ordenados={ordenados}
+        activos={activos}
+        alertas={alertas}
+        puedeComentar={
+          user ? tienePermiso(user.role, "inventario:editar") : false
+        }
+      />
+    </div>
   );
 }

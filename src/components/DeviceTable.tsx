@@ -5,6 +5,7 @@
 // ubica en el mapa.
 
 import { useEffect, useId, useMemo, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   ChevronsLeft,
@@ -22,6 +23,7 @@ import {
   User,
   X,
   FilterX,
+  ArrowRight,
 } from "lucide-react";
 import type { Device, DeviceStatus } from "@/types/device";
 import { StatusBadge } from "./StatusBadge";
@@ -294,32 +296,43 @@ function ComentarioCell({ device, editable }: { device: Device; editable: boolea
 }
 
 // Selector "Cambiar área" (solo admin): cambia el área asignada del
-// responsable del equipo. Pide confirmación y, si sale bien, recarga los
-// datos de la pantalla.
+// responsable del equipo. Antes pide confirmar en una ventana del panel
+// y, si sale bien, recarga los datos de la pantalla.
 function CambiarAreaSelect({ device, areas }: { device: Device; areas: string[] }) {
   const router = useRouter();
+  const [pendiente, setPendiente] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const actual = device.area ?? "";
   // Si el área actual no está en la lista, igual se muestra como elegida.
   const opciones = actual && !areas.includes(actual) ? [actual, ...areas] : areas;
 
-  async function cambiar(area: string) {
+  function elegir(area: string) {
     if (!area || area === actual) return;
-    if (!window.confirm(`¿Cambiar el área de ${device.hostname} a "${area}"?`)) return;
+    setError(null);
+    setPendiente(area);
+  }
+
+  function cerrar() {
+    if (!guardando) setPendiente(null);
+  }
+
+  async function confirmar() {
+    if (!pendiente) return;
     setGuardando(true);
     setError(null);
     try {
       const res = await fetch(`/api/devices/${encodeURIComponent(device.id)}/area`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ area }),
+        body: JSON.stringify({ area: pendiente }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
         setError(data?.error ?? "No se pudo cambiar el área");
         return;
       }
+      setPendiente(null);
       router.refresh();
     } catch {
       setError("Sin conexión con el servidor");
@@ -328,26 +341,110 @@ function CambiarAreaSelect({ device, areas }: { device: Device; areas: string[] 
     }
   }
 
+  // Esc cierra la ventana.
+  useEffect(() => {
+    if (!pendiente) return;
+    const alPresionar = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape" && !guardando) setPendiente(null);
+    };
+    window.addEventListener("keydown", alPresionar);
+    return () => window.removeEventListener("keydown", alPresionar);
+  }, [pendiente, guardando]);
+
   return (
-    // El clic en el selector no debe abrir el mapa (la celda sí lo hace).
+    // El clic en el selector o la ventana no debe abrir el mapa (la celda sí).
     <div className="mt-1" onClick={(e) => e.stopPropagation()}>
       <select
         value={actual}
         disabled={guardando}
-        onChange={(e) => cambiar(e.target.value)}
+        onChange={(e) => elegir(e.target.value)}
         title="Cambiar área"
         aria-label={`Cambiar área de ${device.hostname}`}
         className="w-full max-w-[12rem] rounded-md border border-border bg-surface px-2 py-1 text-xs text-foreground focus:border-accent focus:outline-none disabled:opacity-60"
       >
         {!actual && <option value="">Cambiar área…</option>}
         {opciones.map((a) => (
-          <option key={a} value={a}>
+          <option key={a} value={a} className="bg-surface text-foreground">
             {a}
           </option>
         ))}
       </select>
-      {guardando && <span className="ml-2 text-[10px] text-muted">Guardando…</span>}
-      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+
+      {pendiente &&
+        createPortal(
+          // En un portal para quedar sobre todo (también sobre el mapa).
+          <div
+            className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/50 p-4"
+            onClick={cerrar}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="titulo-cambiar-area"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-xl border border-border bg-surface p-6 text-left shadow-2xl"
+            >
+              <div className="flex items-start gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+                  <MapPin className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <h2 id="titulo-cambiar-area" className="font-semibold text-foreground">
+                    Cambiar área asignada
+                  </h2>
+                  <p className="mt-0.5 text-sm text-muted">
+                    {device.hostname} · {device.custodioNombre}
+                  </p>
+                </div>
+              </div>
+
+              {/* Antes → después */}
+              <div className="mt-5 flex items-center gap-3">
+                <div className="min-w-0 flex-1 rounded-lg border border-border bg-surface-alt px-3 py-2">
+                  <p className="text-[11px] uppercase tracking-wide text-muted">Área actual</p>
+                  <p className="truncate text-sm text-foreground">{actual || "Sin área"}</p>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted" />
+                <div className="min-w-0 flex-1 rounded-lg border border-accent/60 bg-accent/10 px-3 py-2">
+                  <p className="text-[11px] uppercase tracking-wide text-accent">Área nueva</p>
+                  <p className="truncate text-sm font-medium text-foreground">{pendiente}</p>
+                </div>
+              </div>
+
+              <p className="mt-4 text-xs text-muted">
+                El área es del trabajador: se aplica a todos sus equipos y la geocerca
+                la usa desde la próxima lectura. El cambio queda registrado en la auditoría.
+              </p>
+
+              {error && (
+                <p className="mt-3 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
+                  {error}
+                </p>
+              )}
+
+              <div className="mt-6 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={cerrar}
+                  disabled={guardando}
+                  className="rounded-lg px-3 py-2 text-sm text-muted hover:bg-surface-alt disabled:opacity-60"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmar}
+                  disabled={guardando}
+                  autoFocus
+                  className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent/90 disabled:opacity-60"
+                >
+                  {guardando ? "Guardando…" : "Cambiar área"}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

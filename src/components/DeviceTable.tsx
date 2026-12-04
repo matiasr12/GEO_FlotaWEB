@@ -293,6 +293,65 @@ function ComentarioCell({ device, editable }: { device: Device; editable: boolea
   );
 }
 
+// Selector "Cambiar área" (solo admin): cambia el área asignada del
+// responsable del equipo. Pide confirmación y, si sale bien, recarga los
+// datos de la pantalla.
+function CambiarAreaSelect({ device, areas }: { device: Device; areas: string[] }) {
+  const router = useRouter();
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const actual = device.area ?? "";
+  // Si el área actual no está en la lista, igual se muestra como elegida.
+  const opciones = actual && !areas.includes(actual) ? [actual, ...areas] : areas;
+
+  async function cambiar(area: string) {
+    if (!area || area === actual) return;
+    if (!window.confirm(`¿Cambiar el área de ${device.hostname} a "${area}"?`)) return;
+    setGuardando(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/devices/${encodeURIComponent(device.id)}/area`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ area }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        setError(data?.error ?? "No se pudo cambiar el área");
+        return;
+      }
+      router.refresh();
+    } catch {
+      setError("Sin conexión con el servidor");
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    // El clic en el selector no debe abrir el mapa (la celda sí lo hace).
+    <div className="mt-1" onClick={(e) => e.stopPropagation()}>
+      <select
+        value={actual}
+        disabled={guardando}
+        onChange={(e) => cambiar(e.target.value)}
+        title="Cambiar área"
+        aria-label={`Cambiar área de ${device.hostname}`}
+        className="w-full max-w-[12rem] rounded-md border border-border bg-surface px-2 py-1 text-xs text-foreground focus:border-accent focus:outline-none disabled:opacity-60"
+      >
+        {!actual && <option value="">Cambiar área…</option>}
+        {opciones.map((a) => (
+          <option key={a} value={a}>
+            {a}
+          </option>
+        ))}
+      </select>
+      {guardando && <span className="ml-2 text-[10px] text-muted">Guardando…</span>}
+      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+    </div>
+  );
+}
+
 const SIN_AREAS: string[] = [];
 
 export function DeviceTable({
@@ -301,6 +360,7 @@ export function DeviceTable({
   pageSize = 4,
   onEdit,
   puedeComentar = false,
+  puedeEditar = false,
   onFiltrados,
   onSeleccionar,
   seleccionadoId,
@@ -310,6 +370,8 @@ export function DeviceTable({
   pageSize?: number;
   onEdit?: (device: Device) => void;
   puedeComentar?: boolean;
+  // Solo admin: muestra el selector "Cambiar área" en cada fila.
+  puedeEditar?: boolean;
   // Avisa hacia afuera qué equipos quedaron visibles tras los filtros —
   // el dashboard lo usa para que el mapa muestre solo lo que se buscó.
   onFiltrados?: (devices: Device[]) => void;
@@ -559,6 +621,7 @@ export function DeviceTable({
                 className={`px-5 py-3 text-muted ${celdaUbicable.className}`}
               >
                 {areaTexto(d)}
+                {puedeEditar && <CambiarAreaSelect device={d} areas={areas} />}
               </td>
               <td className="px-5 py-3">
                 <StatusBadge estado={d.estado} />

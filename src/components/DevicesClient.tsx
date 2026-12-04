@@ -67,6 +67,7 @@ export function DevicesClient({
         // Esta página no tiene mapa: se abre /map enfocado en el equipo.
         onSeleccionar={(d) => router.push(`/map?equipo=${encodeURIComponent(d.id)}`)}
         puedeComentar={puedeEditar}
+        puedeEditar={puedeEditar}
         onEdit={
           puedeEditar
             ? (d) => {

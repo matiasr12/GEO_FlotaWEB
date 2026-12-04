@@ -23,7 +23,8 @@ export type AuditAction =
   | "avisar_titular"
   | "exportar_pdf_equipos"
   | "exportar_pdf_auditoria"
-  | "exportar_pdf_alertas";
+  | "exportar_pdf_alertas"
+  | "cambiar_area";
 
 // Una fila de la auditoría. "detalle" explica sobre qué se hizo la acción.
 export interface AuditLogEntry {
